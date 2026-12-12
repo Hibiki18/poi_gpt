@@ -1,6 +1,6 @@
 # 开发与发布
 
-想直接使用插件，请查看 [安装教程](../README.md#安装)。本页介绍从源码构建、验证和制作离线包的流程。
+想直接使用插件，请查看 [安装教程](../README.md#安装)。本页介绍从源码构建、验证、发布 npm 包和制作离线包的流程。
 
 ## 从源码构建
 
@@ -53,11 +53,32 @@ npm.cmd run package
 | `npm.cmd run remove:poi` | 将现有插件移入备份目录，保留用户数据。 |
 | `node tools/deploy.cjs --restore <备份编号>` | 从 `poi-plugin-gpt/deploy-backups` 恢复指定版本。 |
 
+## 发布到 npm
+
+按 [poi 插件发布指南](https://dev.poi.moe/docs/guides/publishing) 使用 `poi-plugin-` 前缀，保持 `package.json`、锁文件与 GitHub Release 版本一致。poi 安装时跳过脚本，`npm pack` 会通过 `prepack` 提前构建 `lib/panel.js`。从项目根目录运行以下命令，使用空目录模拟安装。
+
+```powershell
+npm.cmd test
+if ($LASTEXITCODE -ne 0) { throw '测试失败' }
+$pkg = Get-Content -Raw -Encoding UTF8 package.json | ConvertFrom-Json
+$dir = New-Item -ItemType Directory -Path (Join-Path 'artifacts' ([guid]::NewGuid().ToString())) -Force
+npm.cmd pack --pack-destination $dir.FullName
+if ($LASTEXITCODE -ne 0) { throw '打包失败' }
+$file = Join-Path $dir.FullName "$($pkg.name)-$($pkg.version).tgz"
+npm.cmd install --prefix $dir.FullName --ignore-scripts --no-audit --no-fund $file
+if ($LASTEXITCODE -ne 0) { throw '安装失败' }
+node tools/check-poi.cjs --npm (Join-Path $dir.FullName "node_modules/$($pkg.name)")
+if ($LASTEXITCODE -ne 0) { throw '插件加载验证失败' }
+npm.cmd publish $file --dry-run --access public --tag latest
+```
+
+所有检查通过后，确认清单只含 `package.json`、`README.md`、`index.js`、`lib/panel.js` 和 `src/*.js`。维护者可用 `npm.cmd whoami` 核对账号，在同一窗口执行 `npm.cmd publish $file --access public --tag latest` 发布刚核验的稳定版。按 npm 的提示完成身份验证。预发布版本请改用 `--tag beta`。发布后用 `npm.cmd view poi-plugin-gpt dist-tags` 核对版本。
+
 ## 制作 GitHub Release
 
 1. 保持 `package.json` 与锁文件中的版本一致，更新 README 下载链接，运行测试。
 2. 执行 `npm.cmd run package`。脚本使用 Windows 自带的 `tar.exe` 生成 [poi 发布指南](https://dev.poi.moe/docs/guides/publishing) 建议的 `.tar.gz` 和便于 Windows 解压的 `.zip`，以及各自的 SHA-256 校验文件。
 3. 脚本会解压两种格式，逐文件校验并调用 poi 加载器。两者顶层都是 `poi-plugin-gpt/`，只包括插件运行所需文件。发布时将两个安装包和两个校验文件附在同一版本的 Release 下。
-4. GitHub 自动生成的源码压缩包不含编译后的面板。此仓库采用 GitHub 离线包分发，`private: true` 用于防止误发 npm。用户升级时请按 README 更换插件目录。
+4. GitHub 自动生成的源码压缩包不含编译后的面板。手动解压时请选择 Release 附件中的离线包。npm 的 `.tgz` 内部使用 `package/` 目录，交给安装器处理。
 
 如果需要核对下载的文件，可在下载目录中运行 `Get-FileHash -Algorithm SHA256 -LiteralPath .\poi-plugin-gpt-0.7.1.zip`，与同名 `.sha256` 文件的首列比较。

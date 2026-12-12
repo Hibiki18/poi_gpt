@@ -16,14 +16,21 @@ const modules = path.join(project, 'node_modules')
 const pkg = require('../package.json')
 const version = JSON.parse(read('package.json')).version
 const manager = 'views/services/plugin-manager/'
+const fromNpm = process.argv[2] === '--npm'
 
 // Use a separate package folder. poi clears all require.cache entries whose
 // names contain the plugin directory's basename, which must exclude React.
 function stage(dir, views) {
   const root = path.join(dir, 'node_modules')
   fs.mkdirSync(path.join(dir, 'poi'))
-  assert.equal(deploy({ appData: dir, source: process.argv[2] || project }).status, 'installed')
-  const plugin = path.join(dir, 'poi', 'plugins-extra', 'node_modules', 'poi-plugin-gpt')
+  const plugin = path.join(dir, 'poi', fromNpm ? 'plugins' : 'plugins-extra', 'node_modules', pkg.name)
+  if (fromNpm) {
+    // Exercise the installed package as-is, without the offline deploy file filter.
+    assert.ok(process.argv[3], 'Expected path to the installed npm package')
+    fs.cpSync(process.argv[3], plugin, { recursive: true })
+  } else {
+    assert.equal(deploy({ appData: dir, source: process.argv[2] || project }).status, 'installed')
+  }
   // Let the plugin's own CommonJS requires resolve like poi's views/*.
   window.views = views
   for (const name of Object.keys(views)) {
@@ -126,8 +133,9 @@ async function check(dir) {
     for (const [key, handlers] of events) assert.equal(handlers.size, count, key + ' listeners')
   }
 
-  let plugin = await readPlugin(pluginDir, true)
+  let plugin = await readPlugin(pluginDir, !fromNpm)
   assert.equal(plugin.packageName, pkg.name)
+  if (fromNpm) assert.equal(plugin.version, pkg.version)
   assert.equal(plugin.name, pkg.poiPlugin.name)
   assert.equal(plugin.id, pkg.name)
   if (plugin.packageData?.author?.url) {
@@ -137,7 +145,8 @@ async function check(dir) {
   assert.deepEqual(plugin.displayIcon.props.icon, ['fab', 'openai'])
   const brand = require('@fortawesome/free-brands-svg-icons/faOpenai').faOpenai
   assert.ok(read('node_modules/@fortawesome/free-brands-svg-icons/faOpenai.js').includes(brand.icon[4]))
-  assert.ok(plugin.isExtra && plugin.enabled && !plugin.needRollback)
+  assert.equal(plugin.isExtra, !fromNpm)
+  assert.ok(plugin.enabled && !plugin.needRollback)
   checkListeners(0)
   let previous
   for (let cycle = 1; cycle <= 2; cycle++) {
@@ -193,7 +202,8 @@ async function check(dir) {
     previous = session
   }
   assert.ok(!fs.existsSync(appData), 'The loader should not create profile data')
-  console.log('poi ' + version + ' · ' + pkg.name + ' · readPlugin, import(), enable, render, refresh, disable, re-enable: OK')
+  const mode = fromNpm ? 'npm' : 'plugins-extra'
+  console.log('poi ' + version + ' · ' + pkg.name + ' (' + mode + ') · readPlugin, import(), enable, render, refresh, disable, re-enable: OK')
 }
 
 async function main() {

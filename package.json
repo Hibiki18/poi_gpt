@@ -1,7 +1,11 @@
 {
   "name": "poi-plugin-gpt",
   "version": "0.7.1",
-  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": ["poi-plugin", "poi", "kancolle", "codex", "chatgpt"],
   "description": "在 poi 中使用 Codex 查询舰队、装备和任务，规划编成并管理浏览器设置。",
   "main": "index.js",
   "author": {
@@ -9,8 +13,13 @@
     "url": "https://github.com/Hibiki18/poi_gpt"
   },
   "homepage": "https://github.com/Hibiki18/poi_gpt#readme",
-  "repository": "github:Hibiki18/poi_gpt",
-  "bugs": "https://github.com/Hibiki18/poi_gpt/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hibiki18/poi_gpt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hibiki18/poi_gpt/issues"
+  },
   "license": "UNLICENSED",
   "poiPlugin": {
     "name": "poi GPT",
