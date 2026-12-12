@@ -16,19 +16,27 @@
 
 ### 1. 准备 Codex CLI
 
-已安装的用户可以直接检查版本和登录状态。首次安装可按 [Codex CLI 官方指南](https://developers.openai.com/codex/cli/) 选择 Windows 安装方式。如果你已经安装 Node.js 和 npm，也可以在命令提示符（CMD）中运行以下命令。
+如果在命令提示符（CMD）中运行 `codex` 已能收到目标模型的回复，可以直接进入第 2 步。首次安装请参考 [Codex CLI 官方指南](https://developers.openai.com/codex/cli/)。已安装 Node.js 和 npm 的用户也可以在 CMD 中运行以下命令。
 
 ```bat
 npm install -g @openai/codex
-codex login
-```
-
-按提示登录。重新打开 CMD，确认以下两条命令可以显示版本和登录状态。
-
-```bat
 codex --version
-codex login status
 ```
+
+使用 **ChatGPT 账号**时，运行 `codex login` 并按提示登录，再用 `codex login status` 检查登录状态。
+
+#### 第三方模型接入 Codex
+
+poi GPT 使用本机 Codex CLI 的模型配置。请按你持有的 API Key 选择对应的官方教程。修改前建议备份 `%USERPROFILE%\.codex\config.toml`。
+
+| 模型 | 官方接入教程 | 配置提示 |
+| --- | --- | --- |
+| DeepSeek | [将 DeepSeek 接入 Codex](https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/codex/) | 提供 Windows 配置脚本和手动配置步骤。 |
+| 通义千问（Qwen） | [在 Codex 中使用阿里云百炼模型](https://help.aliyun.com/zh/model-studio/codex) | Token Plan 和按量计费各有配置示例。Coding Plan 示例要求旧版 Codex。 |
+| Kimi | [Kimi 开放平台](https://platform.kimi.com/docs/guide/codex-kimi) · [Kimi Code](https://www.kimi.com/code/docs/third-party-tools/codex.html) | 按创建 API Key 的平台选择教程。 |
+| MiniMax | [在 Codex 中使用 MiniMax](https://platform.minimax.cn/docs/m-plan/codex) | 可用配置向导或手动配置。想切换思考强度时，请查看教程中的模型目录设置。 |
+
+配置后，在终端运行 `codex`，确认模型名称并发送一句「你好」。收到回复后，完全退出并重启 poi。如果只在当前终端临时设置了环境变量，请从同一终端启动 poi。请勿将 API Key 粘贴到聊天框。
 
 ### 2. 安装 poi GPT
 
