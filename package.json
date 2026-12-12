@@ -1,0 +1,53 @@
+{
+  "name": "poi-plugin-gpt",
+  "version": "0.7.1",
+  "private": true,
+  "description": "在 poi 中使用 Codex 查询舰队、装备和任务，规划编成并管理浏览器设置。",
+  "main": "index.js",
+  "author": {
+    "name": "Hibiki18",
+    "url": "https://github.com/Hibiki18/poi_gpt"
+  },
+  "homepage": "https://github.com/Hibiki18/poi_gpt#readme",
+  "repository": "github:Hibiki18/poi_gpt",
+  "bugs": "https://github.com/Hibiki18/poi_gpt/issues",
+  "license": "UNLICENSED",
+  "poiPlugin": {
+    "name": "poi GPT",
+    "title": "poi GPT",
+    "description": "连接 Codex CLI，按需查阅任务、舰队与装备，确认后调整部分 poi 设置。",
+    "icon": ["fab", "openai"],
+    "windowMode": false,
+    "earliestCompatibleMain": "12.0.1"
+  },
+  "files": [
+    "index.js",
+    "src/*.js",
+    "lib/panel.js",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "package": "npm run build && node tools/release.cjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.js",
+    "check:poi": "npm run build && node tools/check-poi.cjs",
+    "check:codex": "node tools/check-codex.cjs",
+    "check:encryption": "node tools/check-encryption.cjs",
+    "check:window": "npm run build && node tools/check-window.cjs",
+    "check:plugins": "node tools/check-plugins.cjs",
+    "check:quest": "node tools/check-quest.cjs",
+    "refresh:data": "node tools/refresh-data.cjs",
+    "check:ui": "node tools/check-ui.cjs",
+    "deploy": "npm run build && node tools/deploy.cjs",
+    "remove:poi": "node tools/deploy.cjs --remove"
+  },
+  "devDependencies": {
+    "@fortawesome/free-brands-svg-icons": "7.2.0",
+    "esbuild": "^0.28.1",
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.56.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+lib/
+artifacts/
+*.tgz
+*.tar.gz
+*.zip
+*.sha256
+*.log
+.npmrc
+.codex/
+*.pem
+*.key
+config.cson
+poi-plugin-gpt/
+.env*
+*.local.*
